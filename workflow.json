@@ -1,0 +1,191 @@
+{
+  "name": "My workflow",
+  "nodes": [
+    {
+      "parameters": {
+        "formTitle": "Contact us",
+        "formFields": {
+          "values": [
+            {
+              "fieldLabel": "name"
+            },
+            {
+              "fieldLabel": "email",
+              "fieldType": "email"
+            },
+            {
+              "fieldLabel": "message",
+              "fieldType": "textarea"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.formTrigger",
+      "typeVersion": 2.8,
+      "position": [
+        0,
+        0
+      ],
+      "id": "REPLACE_WITH_YOUR_CREDENTIAL_ID",
+      "name": "On form submission",
+      "webhookId": "9a4fa77c-3c34-4e96-a540-46ed88471a57"
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "156s8LzzfGqPpgJnW2qUYJfDMGbrx9AHjwyu6xJ5QTA0",
+          "mode": "id"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "Intake",
+          "mode": "name"
+        },
+        "columns": {
+          "mappingMode": "autoMapInputData",
+          "value": {},
+          "matchingColumns": [],
+          "schema": [],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        224,
+        0
+      ],
+      "id": "REPLACE_WITH_YOUR_CREDENTIAL_ID",
+      "name": "Append row in sheet",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "REPLACE_WITH_YOUR_CREDENTIAL_ID",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 4
+          },
+          "conditions": [
+            {
+              "id": "REPLACE_WITH_YOUR_CREDENTIAL_ID",
+              "leftValue": "={{ ($('On form submission').first().json.message || '').toLowerCase() }}",
+              "rightValue": "urgent",
+              "operator": {
+                "type": "string",
+                "operation": "contains"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.4,
+      "position": [
+        448,
+        0
+      ],
+      "id": "REPLACE_WITH_YOUR_CREDENTIAL_ID",
+      "name": "If"
+    },
+    {
+      "parameters": {
+        "sendTo": "your-email@example.com",
+        "subject": "Urgent form submission",
+        "message": "=Name: {{  $('On form submission').item.json.name }}<br>Email: {{  $('On form submission').item.json.email }}<br>Message: {{  $('On form submission').item.json.message }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.3,
+      "position": [
+        672,
+        -96
+      ],
+      "id": "REPLACE_WITH_YOUR_CREDENTIAL_ID",
+      "name": "Send a message",
+      "webhookId": "e012eace-98f9-4ac4-8b29-becc468f8ee7",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "REPLACE_WITH_YOUR_CREDENTIAL_ID",
+          "name": "Gmail account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "content": "Workflow steps: 1. Form submission node to get customer data 2. Save form data to Google Sheet 3. If urgent, send Gmail alert"
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        128,
+        32
+      ],
+      "typeVersion": 1,
+      "id": "REPLACE_WITH_YOUR_CREDENTIAL_ID",
+      "name": "Sticky Note"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "On form submission": {
+      "main": [
+        [
+          {
+            "node": "Append row in sheet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Append row in sheet": {
+      "main": [
+        [
+          {
+            "node": "If",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If": {
+      "main": [
+        [
+          {
+            "node": "Send a message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "d84557d2-eab7-434f-91e5-06b35b7e4b54",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "4d9cabd9d2af1fb89a673e6f4e6b6d00796d8446c4dd7542c7fe8a2b8c2753e4"
+  },
+  "nodeGroups": [],
+  "id": "REPLACE_WITH_YOUR_CREDENTIAL_ID",
+  "tags": []
+}
